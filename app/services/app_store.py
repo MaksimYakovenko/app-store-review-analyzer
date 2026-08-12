@@ -5,7 +5,7 @@ MAX_PAGES = 10
 PAGE_SIZE = 50
 
 
-async def get_reviews(app_id: int, limit: int = 100, country: str = "us") -> list[dict]:
+async def get_reviews(app_id: int, limit: int = 100, country: str = "ua") -> list[dict]:
     reviews = []
 
     async with httpx.AsyncClient(timeout=15) as client:
@@ -15,9 +15,6 @@ async def get_reviews(app_id: int, limit: int = 100, country: str = "us") -> lis
 
             url = ITUNES_RSS_URL.format(country=country, page=page, app_id=app_id)
             response = await client.get(url)
-
-            if response.status_code == 404:
-                break
 
             response.raise_for_status()
 
