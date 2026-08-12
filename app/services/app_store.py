@@ -1,3 +1,8 @@
+"""
+TASK 1: DATA COLLECTION:
+Script which is collecting reviews from app store using iTunes RSS Feed.
+"""
+
 import httpx
 
 ITUNES_RSS_URL = "https://itunes.apple.com/{country}/rss/customerreviews/page={page}/id={app_id}/sortby=mostrecent/json"
