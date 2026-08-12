@@ -1,0 +1,45 @@
+import httpx
+
+ITUNES_RSS_URL = "https://itunes.apple.com/{country}/rss/customerreviews/page={page}/id={app_id}/sortby=mostrecent/json"
+MAX_PAGES = 10
+PAGE_SIZE = 50
+
+
+async def get_reviews(app_id: int, limit: int = 100, country: str = "us") -> list[dict]:
+    reviews = []
+
+    async with httpx.AsyncClient(timeout=15) as client:
+        for page in range(1, MAX_PAGES + 1):
+            if len(reviews) >= limit:
+                break
+
+            url = ITUNES_RSS_URL.format(country=country, page=page, app_id=app_id)
+            response = await client.get(url)
+
+            if response.status_code == 404:
+                break
+
+            response.raise_for_status()
+
+            data = response.json()
+            feed = data.get("feed", {})
+            entries = feed.get("entry", [])
+
+            if not entries:
+                break
+
+            if page == 1 and entries:
+                entries = entries[1:]
+
+            for entry in entries:
+                reviews.append({
+                    "id": entry.get("id", {}).get("label"),
+                    "author": entry.get("author", {}).get("name", {}).get("label"),
+                    "title": entry.get("title", {}).get("label"),
+                    "content": entry.get("content", {}).get("label"),
+                    "rating": entry.get("im:rating", {}).get("label"),
+                    "version": entry.get("im:version", {}).get("label"),
+                    "updated": entry.get("updated", {}).get("label"),
+                })
+
+    return reviews[:limit]
