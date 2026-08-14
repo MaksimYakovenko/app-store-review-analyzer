@@ -35,21 +35,10 @@ async def get_reviews(app_id: int, limit: int = 100, country: str = "ua") -> lis
             feed = data.get("feed", {})
             entries = feed.get("entry", [])
 
-            print("URL:", url)
-            print("STATUS:", response.status_code)
-            print("ENTRIES:", len(entries))
-            print("FEED KEYS:", feed.keys())
-
-            if entries:
-                print("FIRST ENTRY:", entries[0])
-
             if not entries:
                 break
 
             for entry in entries:
-                # Skip app metadata entries (no im:rating field)
-                if "im:rating" not in entry:
-                    continue
                 reviews.append({
                     "id": entry.get("id", {}).get("label"),
                     "author": entry.get("author", {}).get("name", {}).get("label"),

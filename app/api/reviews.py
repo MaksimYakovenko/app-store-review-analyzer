@@ -1,6 +1,3 @@
-import csv
-import io
-
 from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import StreamingResponse
 
@@ -8,6 +5,7 @@ from app.services.app_store import get_reviews
 from app.services.processor import process_reviews
 from app.services.metrics import calculate_metrics
 from app.services.insights import analyze_insights
+from app.services.export import build_reviews_csv
 
 router = APIRouter(
     prefix="/reviews",
@@ -68,24 +66,16 @@ async def download(
 ):
     """Return all collected reviews as a downloadable CSV file."""
     try:
-        raw = await get_reviews(app_id, limit=limit, country=country)
-        processed = process_reviews(raw)
+        csv_content, processed = await build_reviews_csv(app_id, limit=limit, country=country)
     except Exception as exc:
         raise HTTPException(status_code=502, detail=str(exc))
 
     if not processed:
         raise HTTPException(status_code=404, detail="No reviews found.")
 
-    fieldnames = list(processed[0].keys())
-    buffer = io.StringIO()
-    writer = csv.DictWriter(buffer, fieldnames=fieldnames)
-    writer.writeheader()
-    writer.writerows(processed)
-    buffer.seek(0)
-
     filename = f"reviews_{app_id}_{country}.csv"
     return StreamingResponse(
-        iter([buffer.getvalue()]),
+        iter([csv_content]),
         media_type="text/csv",
         headers={"Content-Disposition": f"attachment; filename={filename}"},
     )
