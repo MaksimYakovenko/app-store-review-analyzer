@@ -27,13 +27,10 @@ def process_reviews(raw_reviews: list[dict]) -> list[dict]:
         except (ValueError, TypeError):
             rating = 0
 
-        text = " ".join(filter(None, [title.lower(), content.lower()]))
-
         processed.append({
             "rating": rating,
             "title": title,
             "content": content,
-            "text": text,
         })
 
     return processed

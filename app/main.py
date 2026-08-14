@@ -5,12 +5,7 @@ from app.api.reviews import router as reviews_router
 
 app = FastAPI(
     title="App Store Review Analyzer",
-    version="1.0.0",
+    description="A FastAPI application to fetch, process, and analyze app reviews from the App Store.",
 )
 
 app.include_router(reviews_router)
-
-
-@app.get("/health")
-async def health():
-    return {"status": "ok"}
